@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeLife AI - Ingredient Analyzer & Fitness Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+        .message-ai {
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 18px 18px 18px 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .sidebar-bg {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .chat-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-80 bg-white shadow-xl flex flex-col">
+            <!-- Header -->
+            <div class="sidebar-bg p-6 text-white">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-shield-alt text-2xl mr-3"></i>
+                    <h1 class="text-2xl font-bold">SafeLife AI</h1>
+                </div>
+                <p class="text-sm opacity-90">Your AI-powered health companion</p>
+            </div>
+
+            <!-- Mode Selection -->
+            <div class="p-6 flex-1">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Choose Mode</h3>
+                <div class="space-y-3">
+                    <button id="scanner-mode" class="w-full flex items-center p-4 bg-blue-50 border-2 border-blue-200 rounded-xl hover:bg-blue-100 transition-all duration-200 mode-btn active">
+                        <i class="fas fa-search text-blue-600 text-xl mr-3"></i>
+                        <div class="text-left">
+                            <div class="font-medium text-gray-800">Scanner Mode</div>
+                            <div class="text-sm text-gray-600">Analyze ingredients</div>
+                        </div>
+                    </button>
+                    <button id="fitness-mode" class="w-full flex items-center p-4 bg-green-50 border-2 border-green-200 rounded-xl hover:bg-green-100 transition-all duration-200 mode-btn">
+                        <i class="fas fa-dumbbell text-green-600 text-xl mr-3"></i>
+                        <div class="text-left">
+                            <div class="font-medium text-gray-800">Fitness Chat</div>
+                            <div class="text-sm text-gray-600">Get workout advice</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Features -->
+                <div class="mt-8">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Features</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            URL ingredient analysis
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            Image OCR processing
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            AI-powered insights
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            Personalized fitness advice
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col bg-white">
+            <!-- Chat Header -->
+            <div class="chat-bg p-4 text-white shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-robot text-xl mr-3"></i>
+                        <div>
+                            <h2 class="text-lg font-semibold">AI Assistant</h2>
+                            <p class="text-sm opacity-90" id="mode-status">Scanner Mode Active</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm">Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat History -->
+            <div id="chat-history" class="flex-1 p-6 overflow-y-auto bg-gray-50">
+                <div class="max-w-4xl mx-auto space-y-4">
+                    <div class="message-ai p-4 shadow-sm">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm">Welcome to SafeLife AI! I'm your intelligent health companion. Choose a mode from the sidebar and start chatting about ingredients or fitness!</p>
+                                <span class="text-xs text-gray-500 mt-2 block">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 bg-white border-t border-gray-200">
+                <div class="max-w-4xl mx-auto">
+                    <form id="chat-form" enctype="multipart/form-data" class="flex items-end space-x-3">
+                        <div class="flex-1 relative">
+                            <input type="text" id="message" placeholder="Type your message, paste a URL, or upload an image..." class="w-full p-4 pr-12 border border-gray-300 rounded-2xl input-focus outline-none transition-all duration-200" required>
+                            <input type="file" id="file" accept="image/*" class="hidden">
+                            <button type="button" onclick="document.getElementById('file').click()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-500 transition-colors duration-200">
+                                <i class="fas fa-paperclip text-lg"></i>
+                            </button>
+                        </div>
+                        <button type="submit" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 rounded-2xl hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div id="file-name" class="text-sm text-gray-500 mt-2 ml-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'scanner';
+
+        // Mode selection
+        document.getElementById('scanner-mode').addEventListener('click', () => setMode('scanner'));
+        document.getElementById('fitness-mode').addEventListener('click', () => setMode('fitness'));
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active', 'border-blue-500', 'border-green-500'));
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'bg-green-100');
+                btn.classList.add('bg-gray-50');
+            });
+
+            if (mode === 'scanner') {
+                document.getElementById('scanner-mode').classList.add('active', 'bg-blue-100', 'border-blue-500');
+                document.getElementById('mode-status').textContent = 'Scanner Mode Active';
+            } else {
+                document.getElementById('fitness-mode').classList.add('active', 'bg-green-100', 'border-green-500');
+                document.getElementById('mode-status').textContent = 'Fitness Chat Active';
+            }
+        }
+
+        document.getElementById('file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : '';
+            document.getElementById('file-name').textContent = fileName ? `📎 ${fileName}` : '';
+        });
+
+        document.getElementById('chat-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const message = document.getElementById('message').value;
+            const file = document.getElementById('file').files[0];
+
+            if (!message && !file) return;
+
+            // Add user message to chat
+            addMessage('user', message || `📎 Uploaded: ${file.name}`, true);
+
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('mode', currentMode);
+            if (file) formData.append('file', file);
+
+            // Show typing indicator
+            const typingDiv = addTypingIndicator();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                // Remove typing indicator
+                typingDiv.remove();
+
+                addMessage('ai', data.response, false);
+            } catch (error) {
+                typingDiv.remove();
+                addMessage('ai', '❌ Error: ' + error.message, false);
+            }
+
+            // Clear inputs
+            document.getElementById('message').value = '';
+            document.getElementById('file').value = '';
+            document.getElementById('file-name').textContent = '';
+        });
+
+        function addMessage(sender, text, isUser = false) {
+            const chatHistory = document.getElementById('chat-history');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-${sender} p-4 shadow-sm mb-4`;
+
+            const content = `
+                <div class="flex items-start space-x-3 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}">
+                    <div class="w-8 h-8 ${isUser ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-gradient-to-r from-blue-500 to-purple-600'} rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${isUser ? 'fa-user' : 'fa-robot'} text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1 ${isUser ? 'text-right' : ''}">
+                        <p class="text-sm leading-relaxed">${text}</p>
+                        <span class="text-xs text-gray-500 mt-2 block">Just now</span>
+                    </div>
+                </div>
+            `;
+
+            messageDiv.innerHTML = content;
+            chatHistory.querySelector('.max-w-4xl').appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const chatHistory = document.getElementById('chat-history');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-ai p-4 shadow-sm mb-4';
+            typingDiv.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatHistory.querySelector('.max-w-4xl').appendChild(typingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            return typingDiv;
+        }
+    </script>
+</body>
+</html>

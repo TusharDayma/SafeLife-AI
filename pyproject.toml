@@ -1,0 +1,21 @@
+[project]
+name = "safelife-ai"
+version = "0.1.0"
+description = "SafeLife AI - Ingredient Analyzer & Fitness Companion"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "flask",
+    "requests",
+    "beautifulsoup4",
+    "easyocr",
+    "opencv-python",
+    "ollama"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
